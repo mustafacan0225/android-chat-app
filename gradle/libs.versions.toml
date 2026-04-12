@@ -29,6 +29,8 @@ coil = "2.6.0"
 test-coroutines = "1.8.0"
 mockito = "5.5.0"
 kotlin-test-junit = "2.0.0"
+mockito-kotlin = "5.2.1"
+turbine = "1.1.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -111,6 +113,8 @@ android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref
 test-coroutines = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "test-coroutines" }
 mockito = { group = "org.mockito", name = "mockito-core", version.ref = "mockito" }
 kotlin-test-junit = { group = "org.jetbrains.kotlin", name = "kotlin-test-junit", version.ref = "kotlin-test-junit" }
+mockito-kotlin = { group = "org.mockito.kotlin", name = "mockito-kotlin", version.ref = "mockito-kotlin" }
+turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

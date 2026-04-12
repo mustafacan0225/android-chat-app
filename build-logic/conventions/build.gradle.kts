@@ -74,7 +74,11 @@ gradlePlugin {
             implementationClass = "PagingKotlinConventionPlugin"
         }
 
-
+        // Register the new Jacoco convention plugin
+//        register("jacocoConventionPlugin") {
+//            id = "mustafacan.jacoco.convention"
+//            implementationClass = "JacocoConventionPlugin"
+//        }
 
     }
 }
