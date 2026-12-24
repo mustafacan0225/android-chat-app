@@ -375,6 +375,90 @@ remain stateless, flexible, and easily reusable by feature modules.
 By centralizing UI elements in the **core:ui** module, the app maintains visual
 consistency, reduces duplication, and keeps UI logic clean and modular.
 
+## 🧪 Testing
+
+The application adopts a comprehensive testing strategy including unit tests with Mocking for business logic and instrumented Compose UI tests for screen rendering and user interactions.
+
+### 🔍 Unit Test Example (Mocking + Coroutines + Turbine)
+
+Unit tests mock dependencies using **Mockito-Kotlin** and verify asynchronous flows and ViewModels using **Turbine** and **Coroutines Test**.
+
+```kotlin
+@RunWith(MockitoJUnitRunner::class)
+class LoginViewModelTest {
+
+    @get:Rule
+    val mainCoroutineRule = MainCoroutineRule()
+
+    @Mock
+    private lateinit var loginUseCase: LoginUseCase
+
+    @Mock
+    private lateinit var context: Context
+
+    private lateinit var viewModel: LoginViewModel
+
+    @Before
+    fun setUp() {
+        viewModel = LoginViewModel(context, loginUseCase)
+    }
+
+    @Test
+    fun `LoginClicked with successful login should navigate to home`() = runTest {
+        val request = LoginRequest("test@test.com", "password")
+        val authUser = AuthUser("1", "test", "test@test.com")
+        whenever(loginUseCase.invoke(request)).thenReturn(Result.success(authUser))
+
+        viewModel.sendEvent(LoginUiEvent.EmailChanged(request.email))
+        viewModel.sendEvent(LoginUiEvent.PasswordChanged(request.password))
+
+        viewModel.uiEffect.test {
+            viewModel.sendEvent(LoginUiEvent.LoginClicked)
+
+            assertTrue(viewModel.uiState.value.isLoading)
+            mainCoroutineRule.dispatcher.scheduler.advanceUntilIdle()
+            assertFalse(viewModel.uiState.value.isLoading)
+
+            assertEquals(LoginUiEffect.NavigateToHome, awaitItem())
+        }
+    }
+}
+```
+
+### 📱 Compose UI Test Example (androidx.compose.ui.test)
+
+Compose UI tests verify component rendering, user input, button states, and event emissions across all feature modules.
+
+```kotlin
+@RunWith(AndroidJUnit4::class)
+class LoginScreenTest {
+
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
+    private val loginButtonMatcher get() = hasText("Login") and hasClickAction()
+    private val loginTitleMatcher get() = hasText("Login") and !hasClickAction()
+
+    @Test
+    fun loginScreen_initialState_displaysFieldsAndDisabledButton() {
+        composeTestRule.setContent {
+            LoginScreen(
+                uiState = LoginUiState(
+                    email = "",
+                    password = "",
+                    isLoginButtonEnabled = false,
+                ),
+                onEvent = {},
+            )
+        }
+
+        composeTestRule.onNode(loginTitleMatcher).assertIsDisplayed()
+        composeTestRule.onNodeWithText("E-mail").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Password").assertIsDisplayed()
+        composeTestRule.onNode(loginButtonMatcher).assertIsNotEnabled()
+    }
+}
+```
 
 
 <h2>Tech Stack</h2>
@@ -436,6 +520,13 @@ consistency, reduces duplication, and keeps UI logic clean and modular.
 - Multi-module Gradle setup
 - Strict module dependency rules
 
+### Testing
+- JUnit4
+- Jetpack Compose Testing (`androidx.compose.ui:ui-test-junit4`)
+- Kotlinx Coroutines Test
+- Mockito / Mockito-Kotlin
+- Turbine (Flow Testing)
+
 
 ## Backend Application
 
@@ -452,9 +543,5 @@ https://github.com/mustafacan0225/demo-chat-app-server
 - Cursor-based pagination for chat history
 - Socket.IO for real-time messaging
 
-## TODO / Roadmap (Android)
 
-- [ ] Unit Tests
-- [ ] Compose UI Tests
-- [ ] Seen-by (Message Read) Feature
 
