@@ -8,8 +8,8 @@ and **Jetpack Architecture Components**, Realtime updates are implemented using 
 <table align="center">
   <tr>
     <th align="center">📋 Chat Rooms</th>
-    <th align="center">👥 Group Chat</th>
-    <th align="center">👥 Group Chat</th>
+    <th align="center">👥 Multi-User Chat</th>
+    <th align="center">👥 Multi-User Chat</th>
   </tr>
   <tr>
     <td align="center">
